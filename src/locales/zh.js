@@ -288,5 +288,6 @@
     "gif.style.sparkle": "闪光",
     "gif.seconds": "循环时长",
     "gif.size.sticker": "320p · 贴纸",
+    "gif.style.none": "无动效",
   },
 };

@@ -290,6 +290,7 @@ const s = (n) => (n > 1 ? 's' : ''); // plural ending (block-scoped: every local
     "gif.style.sparkle": "Étincelles",
     "gif.seconds": "Durée de la boucle",
     "gif.size.sticker": "320p · sticker",
+    "gif.style.none": "Aucune animation",
   },
 };
 }

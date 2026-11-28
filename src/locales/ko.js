@@ -288,5 +288,6 @@
     "gif.style.sparkle": "반짝반짝",
     "gif.seconds": "반복 길이",
     "gif.size.sticker": "320p · 스티커",
+    "gif.style.none": "움직임 없음",
   },
 };

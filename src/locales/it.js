@@ -290,6 +290,7 @@ const n1 = (n, one, many) => (n === 1 ? one : many); // singular / plural (block
     "gif.style.sparkle": "Scintille",
     "gif.seconds": "Durata del loop",
     "gif.size.sticker": "320p · sticker",
+    "gif.style.none": "Nessuna animazione",
   },
 };
 }

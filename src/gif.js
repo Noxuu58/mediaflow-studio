@@ -8,10 +8,11 @@ const FPS = [10, 12, 15, 20, 24, 30];
 const HEIGHTS = ['240', '320', '360', '480', '720', 'source']; // 320: sticker size (Discord, Telegram…)
 const LENGTHS = [0, 3, 5, 10, 15, 30]; // seconds, 0 = to the end
 // Still images: how the picture moves, over one loop of SECONDS. Each motion is periodic, so the loop never jumps.
-const STYLES = ['bounce', 'float', 'pulse', 'sway', 'shake', 'spin', 'sparkle'];
+// 'none' keeps the picture still: a single-frame GIF / WebP (resized, transparency kept).
+const STYLES = ['none', 'bounce', 'float', 'pulse', 'sway', 'shake', 'spin', 'sparkle'];
 const SECONDS = [1, 2, 3, 4, 6];
 
-function settings({ format = 'gif', fps = 15, height = '480', start = 0, length = 0, loop = true, style = 'bounce', seconds = 2 } = {}) {
+function settings({ format = 'gif', fps = 15, height = '480', start = 0, length = 0, loop = true, style = 'none', seconds = 2 } = {}) {
   const s = { format, fps: Number(fps), height: String(height), start: Number(start) || 0, length: Number(length) || 0, loop: loop !== false && loop !== '0',
     style: String(style), seconds: Number(seconds) };
   if (!['gif', 'webp'].includes(s.format) || !FPS.includes(s.fps) || !HEIGHTS.includes(s.height) || !LENGTHS.includes(s.length) || !(s.start >= 0)
@@ -30,6 +31,12 @@ function stillArgs(src, s, { width, height }) {
   const even = (x) => Math.max(2, Math.round(x / 2) * 2);
   const ch = even(s.height === 'source' ? height : Math.min(height, Number(s.height)));
   const cw = even((width * ch) / height);
+  const end = finish(s);
+  if (s.style === 'none') {
+    const still = `[0:v]scale=${cw}:${ch}:flags=lanczos,format=rgba`;
+    return ['-i', src, '-filter_complex', still + end.fc, '-frames:v', '1',
+      ...(s.format === 'gif' ? [] : ['-c:v', 'libwebp', '-quality', '90']), '-an'];
+  }
   const P = s.seconds, r = s.fps, n = Math.round(P * r);
   const room = { bounce: 0.8, float: 0.86, pulse: 0.8, sway: 0.86, shake: 0.9, spin: (Math.min(cw, ch) / Math.hypot(cw, ch)) * 0.96, sparkle: 1 }[s.style];
   const obj = `[0:v]scale=${even(cw * room)}:${even(ch * room)}:flags=lanczos,format=rgba`;
@@ -48,7 +55,6 @@ function stillArgs(src, s, { width, height }) {
       + `lut=y='if(gte(val\\,202)\\,255\\,0)',fps=${r},scale=${cw}:${ch}:flags=neighbor,gblur=sigma=${+((2.2 * big) / 256).toFixed(2)},lut=y='min(255\\,val*3)'[m];`
       + `color=0xFFF6D0:s=${cw}x${ch}:r=${r}:d=${P},format=rgba[w];[w][m]alphamerge[sp];[base][sp]overlay`,
   }[s.style];
-  const end = finish(s);
   return ['-loop', '1', '-framerate', String(r), '-t', String(P), '-i', src, '-f', 'lavfi', '-i', `color=c=black@0.0:s=${cw}x${ch}:r=${r}:d=${P},format=rgba`,
     '-filter_complex', motion + end.fc, '-frames:v', String(n), ...end.args, '-an'];
 }
@@ -77,7 +83,8 @@ function makeGif(src, opts, outDir, onProgress = () => {}, id) {
     alive(job);
     if (!info.video?.width) throw new Error('UNSUPPORTED');
     if (kind === 'image') {
-      return produce(id, outPath(src, outDir, `${path.parse(src).name} ${s.style}`, s.format), [stillArgs(src, s, info.video)], onProgress, s.seconds);
+      const name = s.style === 'none' ? path.parse(src).name : `${path.parse(src).name} ${s.style}`;
+      return produce(id, outPath(src, outDir, name, s.format), [stillArgs(src, s, info.video)], onProgress, s.style === 'none' ? 0 : s.seconds);
     }
     if (info.duration && s.start >= info.duration) throw new Error('BAD_RANGE');
     const total = s.length || Math.max(0.1, info.duration - s.start);

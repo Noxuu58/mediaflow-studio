@@ -94,7 +94,7 @@ function QueueTool(cfg) {
     q('.dest-reset').hidden = !outDir || busy;
     q('.global').classList.toggle('on', busy);
     if (cfg.shownOptions) {
-      const shown = cfg.shownOptions(list);
+      const shown = cfg.shownOptions(list, options());
       q('.opts').querySelectorAll('[data-opt]').forEach((el) => { (el.closest('.opt') || el).hidden = !shown.has(el.dataset.opt); });
     }
     // A preset chip is "on" when every file it applies to uses it.

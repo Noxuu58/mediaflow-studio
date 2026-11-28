@@ -290,6 +290,7 @@ const s = (n) => (n === 1 ? '' : 's'); // plural ending (block-scoped: every loc
     "gif.style.sparkle": "Destellos",
     "gif.seconds": "Duración del bucle",
     "gif.size.sticker": "320p · sticker",
+    "gif.style.none": "Sin animación",
   },
 };
 }
