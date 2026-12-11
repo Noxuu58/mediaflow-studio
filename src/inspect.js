@@ -226,7 +226,8 @@ function clean(src, outDir, onProgress = () => {}, id) {
     alive(job);
     const total = Number(info?.format?.duration) || 0;
     return produce(id, outPath(src, outDir, name, ext), [['-i', src, '-map', '0:v?', '-map', '0:a?', '-map', '0:s?',
-      '-map_metadata', '-1', '-map_chapters', '-1', '-c', 'copy', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
+      '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-map_metadata:s:a', '-1', '-metadata:s:v', 'encoder=', '-metadata:s:a', 'encoder=',
+      '-map_chapters', '-1', '-c', 'copy', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
       ...(mp4ish ? ['-movflags', '+faststart'] : [])]], onProgress, total);
   });
 }
