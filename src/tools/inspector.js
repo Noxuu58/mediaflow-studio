@@ -144,7 +144,7 @@
     id: 'inspect', label: t('ins.label'), icon: I.inspect, title: t('ins.label'), subtitle: t('ins.subtitle'),
     mount, onDrop: open, isBusy: () => busy,
     onKey(e) {
-      if (e.ctrlKey && e.key.toLowerCase() === 'o') { e.preventDefault(); pick(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); pick(); }
       else if (e.key === 'Escape' && busy && !e.target.closest?.('select')) window.api.cancel(JOB);
     },
   });

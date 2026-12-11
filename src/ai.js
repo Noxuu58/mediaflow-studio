@@ -8,14 +8,19 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const EXE = process.platform === 'win32' ? '.exe' : ''; // engine binaries: .exe on Windows only
+
 const AI_DIR = [process.resourcesPath && path.join(process.resourcesPath, 'ai'), path.join(__dirname, '..', 'vendor', 'ai')]
-  .find((p) => p && fs.existsSync(path.join(p, 'realesrgan', 'realesrgan-ncnn-vulkan.exe')));
-const ESRGAN = AI_DIR && path.join(AI_DIR, 'realesrgan', 'realesrgan-ncnn-vulkan.exe');
-const RIFE = AI_DIR && path.join(AI_DIR, 'rife', 'rife-ncnn-vulkan.exe');
+  .find((p) => p && fs.existsSync(path.join(p, 'realesrgan', `realesrgan-ncnn-vulkan${EXE}`)));
+const ESRGAN = AI_DIR && path.join(AI_DIR, 'realesrgan', `realesrgan-ncnn-vulkan${EXE}`);
+const RIFE = AI_DIR && path.join(AI_DIR, 'rife', `rife-ncnn-vulkan${EXE}`);
 const CHUNK = 48;
 const available = () => Boolean(ESRGAN && RIFE && fs.existsSync(RIFE));
 const SYS32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
-const hasVulkan = () => fs.existsSync(path.join(SYS32, 'vulkan-1.dll')); // the loader every Vulkan driver installs
+// Windows: the loader every Vulkan driver installs. macOS: the engines carry MoltenVK. Linux: the system loader
+// (libvulkan.so.1) is checked by the engine itself, a missing one is reported as NO_VULKAN by detect().
+const hasVulkan = () => process.platform !== 'win32' || fs.existsSync(path.join(SYS32, 'vulkan-1.dll'));
+const NO_LOADER = /vulkan-1\.dll|libvulkan\.so/i; // the Vulkan loader itself is missing
 
 // Which Vulkan GPU runs the AI: 'auto' (ncnn picks, dedicated card first) or a device index from devices().
 let gpuId = 'auto';
@@ -100,7 +105,7 @@ function aiError(e) {
   if (/invalid gpu device/i.test(m)) return new Error('AI_GPU_GONE');
   if (/out of (device |host )?memory|OUT_OF_(DEVICE|HOST)_MEMORY|vkAllocateMemory failed/i.test(m)) return new Error('AI_VRAM');
   if (/DEVICE_LOST|vkQueueSubmit failed|vkWaitForFences failed/i.test(m)) return new Error('AI_GPU_LOST');
-  if (/vkCreateInstance failed|no vulkan device|vulkan-1\.dll/i.test(m)) return new Error('AI_NO_GPU');
+  if (/vkCreateInstance failed|no vulkan device|vulkan-1\.dll|libvulkan\.so/i.test(m)) return new Error('AI_NO_GPU');
   return e;
 }
 
@@ -109,10 +114,10 @@ const tinyPng = (job, FFMPEG, file) => run(job, FFMPEG, ['-v', 'error', '-f', 'l
 const esrganTest = (job, tmp, extra) => run(job, ESRGAN, ['-i', path.join(tmp, 'a.png'), '-o', path.join(tmp, 'b.png'), '-n', 'realesr-animevideov3', '-s', '2', '-m', path.join(path.dirname(ESRGAN), 'models'), ...extra], null, TEST_TIMEOUT);
 const listed = (log) => [...new Map([...String(log).matchAll(/^\[(\d+) ([^\]]+)\]/gm)].map((m) => [m[1], m[2].trim()]))].map(([id, name]) => ({ id, name }));
 
-// Versions from vulkaninfo (installed with the GPU driver on Windows). null when it isn't there.
+// Versions from vulkaninfo (installed with the GPU driver on Windows, vulkan-tools on Linux). null when it isn't there.
 function vulkanInfo() {
-  const bin = path.join(SYS32, 'vulkaninfo.exe');
-  if (!fs.existsSync(bin)) return Promise.resolve(null);
+  const bin = process.platform === 'win32' ? path.join(SYS32, 'vulkaninfo.exe') : 'vulkaninfo';
+  if (process.platform === 'win32' && !fs.existsSync(bin)) return Promise.resolve(null);
   return new Promise((resolve) => execFile(bin, ['--summary'], { windowsHide: true, timeout: 10000 }, (_e, out = '') => {
     const gpus = String(out).split(/^GPU\d+:/m).slice(1).map((b) => ({
       name: /deviceName\s*=\s*(.+)/.exec(b)?.[1].trim(), api: /apiVersion\s*=\s*([\d.]+)/.exec(b)?.[1],
@@ -167,6 +172,7 @@ function detect(FFMPEG, fresh = false) {
       const name = (devs.find((d) => d.id === id) || devs[0])?.name || null;
       if (fs.existsSync(path.join(tmp, 'b.png'))) return { available: true, gpu: name, id };
       if (/invalid gpu device/i.test(log)) return { available: false, reason: 'GPU_GONE', id };
+      if (NO_LOADER.test(log)) return { available: false, reason: 'NO_VULKAN', id };
       return { available: false, reason: devs.length ? 'FAILED' : 'NO_GPU', gpu: name, id };
     } catch { return { available: false, reason: 'FAILED', id }; } finally { await remove(tmp); }
   })());

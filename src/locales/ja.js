@@ -289,5 +289,6 @@
     "gif.seconds": "ループの長さ",
     "gif.size.sticker": "320p · スタンプ",
     "gif.style.none": "動きなし",
+    "up.availableManual": "GitHub から新しいバージョンをダウンロードし、このバージョンに上書きでインストールしてください。",
   },
 };

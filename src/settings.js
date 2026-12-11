@@ -138,7 +138,7 @@ const Settings = (() => {
 
   addEventListener('DOMContentLoaded', () => { $('#settings-open').onclick = open; });
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key === ',') { e.preventDefault(); open(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); open(); }
     else if (e.key === 'Escape' && el && !el.hidden) { e.stopImmediatePropagation(); close(); }
   }, true);
 

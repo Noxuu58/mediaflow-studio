@@ -1,7 +1,10 @@
-# Builds the Windows installer + portable app and publishes a GitHub Release.
-#   Release:   npm version minor && git push --follow-tags     (pushes tag vX.Y.Z → this workflow)
-#   Test build: Actions tab → Release → Run workflow            (artifacts only, nothing published)
-#   Every push to main and every pull request runs the tests only (no build, no release).
+# Builds, tests and packages MediaFlow Studio on real Windows, Linux and macOS machines, and publishes a GitHub
+# Release for version tags.
+#   Every push to main, every pull request, Actions tab → Run workflow:  tests + installers as build artifacts
+#   Release:  npm version minor && git push --follow-tags   (tag vX.Y.Z → the same builds, then the release)
+# Outputs: Windows Setup + Portable (+ latest.yml for auto-update), Linux AppImage + .deb (+ latest-linux.yml),
+# macOS .dmg for Apple Silicon (arm64) and Intel (x64). Each runner builds for its own CPU, so the bundled
+# ffmpeg / ffprobe / AI engines always match the app.
 name: Release
 
 on:
@@ -15,8 +18,19 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, os: windows-latest, arch: '' }
+          - { name: Linux x64, os: ubuntu-latest, arch: '' }
+          - { name: macOS Apple Silicon, os: macos-15, arch: '--arm64' }
+          - { name: macOS Intel, os: macos-15-intel, arch: '--x64' }
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false # no code-signing certificate: unsigned builds (see README)
     steps:
       - uses: actions/checkout@v5
 
@@ -27,21 +41,31 @@ jobs:
 
       - run: npm ci
       - run: npm test
-      - run: npm run dist   # also downloads and checksum-verifies yt-dlp.exe
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      - run: npm run dist -- ${{ matrix.arch }}   # also downloads and checksum-verifies yt-dlp, ffprobe, AI engines
 
       - uses: actions/upload-artifact@v5
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
-          name: MediaFlow-Studio
+          name: MediaFlow-Studio-${{ matrix.os }}
+          if-no-files-found: error
+          # latest-mac.yml is left out: macOS builds are unsigned and update through the download page.
           path: |
-            dist/MediaFlow-Studio-Setup.exe
-            dist/MediaFlow-Studio-Setup.exe.blockmap
+            dist/MediaFlow-Studio-*
             dist/latest.yml
-            dist/MediaFlow-Studio-Portable.exe
+            dist/latest-linux.yml
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,11 +81,6 @@ jobs:
             printf '\n' >> notes.md
           fi
           sed "s/{{VERSION}}/$VERSION/g" .github/RELEASE_TEMPLATE.md >> notes.md
-          # latest.yml + blockmap are what installed apps read to find and download updates.
-          gh release create "$GITHUB_REF_NAME" \
-            dist/MediaFlow-Studio-Setup.exe \
-            dist/MediaFlow-Studio-Setup.exe.blockmap \
-            dist/latest.yml \
-            dist/MediaFlow-Studio-Portable.exe \
-            --title "$TITLE" \
-            --notes-file notes.md
+          ls -l dist
+          # latest.yml / latest-linux.yml + blockmaps are what installed apps read to find and download updates.
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$TITLE" --notes-file notes.md

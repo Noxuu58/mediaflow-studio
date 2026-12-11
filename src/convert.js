@@ -74,8 +74,9 @@ async function withJob(id = Symbol('job'), fn) {
 const alive = (job) => { if (job.aborted) throw new Error('CANCELLED'); };
 
 // ffprobe ships next to the app (resources/bin) or in vendor/ during development (scripts/fetch-ffprobe.js).
-const FFPROBE = [process.resourcesPath && path.join(process.resourcesPath, 'bin', 'ffprobe.exe'),
-  path.join(__dirname, '..', 'vendor', 'ffprobe.exe')].find((p) => p && fs.existsSync(p));
+const FFPROBE_BIN = process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe';
+const FFPROBE = [process.resourcesPath && path.join(process.resourcesPath, 'bin', FFPROBE_BIN),
+  path.join(__dirname, '..', 'vendor', FFPROBE_BIN)].find((p) => p && fs.existsSync(p));
 
 // Runs a binary and collects stdout (Buffer). Never rejects: probing must not break the UI.
 function collect(bin, args, timeout = 20000) {

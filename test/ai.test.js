@@ -79,6 +79,8 @@ function pick2(p) { return { upscale: p.upscale, scale: p.scale, inH: p.inH, out
 test('AI on the GPU', async (t) => {
   const gpu = await ai.detect(FFMPEG);
   if (!gpu.available) return t.skip('no Vulkan GPU / AI engines here');
+  // CI machines have no real GPU (at best a software or paravirtual one): the real runs are for real hardware.
+  if (process.env.CI) return t.skip(`CI runner (${gpu.gpu || 'no GPU'})`);
   console.log('  AI GPU:', gpu.gpu);
 
   await t.test('lists the Vulkan GPUs; a card that is gone gives a clear reason', async () => {

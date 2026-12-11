@@ -63,7 +63,7 @@ const App = (() => {
     esc: (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
     ext: (p) => p.split('.').pop().toLowerCase(),
     base: (p) => p.split(/[\\/]/).pop(),
-    fileUrl: (p) => 'file:///' + p.replace(/\\/g, '/').split('/').map((s, i) => (i ? encodeURIComponent(s) : s)).join('/'),
+    fileUrl: (p) => 'file:///' + p.replace(/\\/g, '/').replace(/^\//, '').split('/').map((s, i) => (i ? encodeURIComponent(s) : s)).join('/'),
     size: (b) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} ${t('unit.kb')}` : b < 1e9 ? `${num(b / 1e6, 1)} ${t('unit.mb')}` : `${num(b / 1e9, 2)} ${t('unit.gb')}`),
     speed: (b) => (b >= 1e6 ? `${num(b / 1e6, 1)} ${t('unit.mb')}/s` : `${Math.round(b / 1e3)} ${t('unit.kb')}/s`),
     clock: (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; },
@@ -168,8 +168,8 @@ const App = (() => {
     manualCheck = false;
     if (d.state === 'latest' || d.state === 'dev') { if (manual) toast(t(`up.${d.state}`, { v: d.version })); return; }
     if (d.state === 'available') {
-      banner('available', { title: t('up.available', { v: d.version }), sub: t(d.portable ? 'up.availablePortable' : 'up.availableSub'),
-        action: t(d.portable ? 'up.download' : 'up.get'), onAction: () => window.api.update.download() });
+      banner('available', { title: t('up.available', { v: d.version }), sub: t(d.portable ? 'up.availablePortable' : d.manual ? 'up.availableManual' : 'up.availableSub'),
+        action: t(d.manual ? 'up.download' : 'up.get'), onAction: () => window.api.update.download() });
       sfx('pop');
     } else if (d.state === 'downloading') {
       banner('downloading', { title: t('up.downloading'), sub: `${Math.round(d.percent)} % · ${fmt.speed(d.speed)}`, progress: d.percent });
@@ -203,6 +203,7 @@ const App = (() => {
   }
 
   function start() {
+    document.body.classList.add(`os-${window.api.platform}`); // os-darwin: room for the macOS window buttons
     I18n.apply(document);
     $('#nav').setAttribute('aria-label', t('app.tools'));
     const placed = new Set(NAV.flatMap(([, ids]) => ids));

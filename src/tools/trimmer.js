@@ -241,10 +241,10 @@
     onKey(e) {
       if (e.target.matches?.('input')) return; // typing a timecode
       const k = e.key.toLowerCase();
-      if (e.ctrlKey && k === 'o') { e.preventDefault(); pick(); }
-      else if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); exportClip(); }
+      if ((e.ctrlKey || e.metaKey) && k === 'o') { e.preventDefault(); pick(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); exportClip(); }
       else if (e.key === 'Escape' && busy && !e.target.closest?.('select')) window.api.cancel(JOB);
-      else if (!file || e.ctrlKey || e.altKey) return;
+      else if (!file || e.ctrlKey || e.metaKey || e.altKey) return;
       else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
       else if (k === 'i') setIn(pos);
       else if (k === 'o') setOut(pos);

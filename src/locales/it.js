@@ -291,6 +291,7 @@ const n1 = (n, one, many) => (n === 1 ? one : many); // singular / plural (block
     "gif.seconds": "Durata del loop",
     "gif.size.sticker": "320p · sticker",
     "gif.style.none": "Nessuna animazione",
+    "up.availableManual": "Scarica la nuova versione da GitHub e installala sopra questa.",
   },
 };
 }

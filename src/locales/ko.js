@@ -289,5 +289,6 @@
     "gif.seconds": "반복 길이",
     "gif.size.sticker": "320p · 스티커",
     "gif.style.none": "움직임 없음",
+    "up.availableManual": "GitHub에서 새 버전을 내려받아 지금 버전 위에 설치하세요.",
   },
 };

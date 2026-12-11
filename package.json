@@ -7,7 +7,7 @@
     "test": "node --test test/*.test.js",
     "start": "electron .",
     "fetch-ytdlp": "node scripts/fetch-ytdlp.js",
-    "dist": "node scripts/fetch-ytdlp.js && node scripts/fetch-ffprobe.js && node scripts/fetch-ai.js && electron-builder --win --publish never",
+    "dist": "node scripts/fetch-ytdlp.js && node scripts/fetch-ffprobe.js && node scripts/fetch-ai.js && electron-builder --publish never",
     "pretest": "node scripts/fetch-ffprobe.js && node scripts/fetch-ai.js",
     "fetch-ffprobe": "node scripts/fetch-ffprobe.js",
     "fetch-ai": "node scripts/fetch-ai.js"
@@ -45,16 +45,18 @@
       "package.json"
     ],
     "asarUnpack": [
-      "node_modules/ffmpeg-static/ffmpeg.exe"
+      "node_modules/ffmpeg-static/ffmpeg*"
     ],
     "extraResources": [
       {
-        "from": "vendor/yt-dlp.exe",
-        "to": "bin/yt-dlp.exe"
-      },
-      {
-        "from": "vendor/ffprobe.exe",
-        "to": "bin/ffprobe.exe"
+        "from": "vendor",
+        "to": "bin",
+        "filter": [
+          "yt-dlp",
+          "yt-dlp.exe",
+          "ffprobe",
+          "ffprobe.exe"
+        ]
       },
       {
         "from": "vendor/ai",
@@ -89,6 +91,24 @@
     },
     "portable": {
       "artifactName": "MediaFlow-Studio-Portable.exe"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "category": "public.app-category.video",
+      "identity": null,
+      "artifactName": "MediaFlow-Studio-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "synopsis": "Convert, download, trim, enhance and compress media",
+      "maintainer": "Noxuu58 <Noxuu58@users.noreply.github.com>",
+      "artifactName": "MediaFlow-Studio-${arch}.${ext}"
     },
     "directories": {
       "output": "dist"

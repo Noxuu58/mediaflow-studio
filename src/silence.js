@@ -109,7 +109,7 @@ function xml(segments, { file, fps, duration, width, height, hasVideo, hasAudio,
   const rateXml = `<rate><timebase>${tb}</timebase><ntsc>${ntsc ? 'TRUE' : 'FALSE'}</ntsc></rate>`;
   const total = Math.round(duration * fps);
   const name = xmlEsc(path.basename(file));
-  const url = `file://localhost/${encodeURI(path.resolve(file).replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F')}`;
+  const url = `file://localhost/${encodeURI(path.resolve(file).replace(/\\/g, '/').replace(/^\//, '')).replace(/#/g, '%23').replace(/\?/g, '%3F')}`;
   const fileXml = `<file id="file-1"><name>${name}</name><pathurl>${xmlEsc(url)}</pathurl>${rateXml}<duration>${total}</duration><media>`
     + (hasVideo ? `<video><samplecharacteristics>${rateXml}<width>${width}</width><height>${height}</height></samplecharacteristics></video>` : '')
     + (hasAudio ? `<audio><samplecharacteristics><depth>16</depth><samplerate>${rate}</samplerate></samplecharacteristics><channelcount>${channels}</channelcount></audio>` : '')

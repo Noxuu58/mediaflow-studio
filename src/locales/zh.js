@@ -289,5 +289,6 @@
     "gif.seconds": "循环时长",
     "gif.size.sticker": "320p · 贴纸",
     "gif.style.none": "无动效",
+    "up.availableManual": "从 GitHub 下载新版本，然后覆盖安装当前版本。",
   },
 };

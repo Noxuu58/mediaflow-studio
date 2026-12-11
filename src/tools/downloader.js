@@ -327,9 +327,9 @@
     onDropText: analyze,
     isBusy: () => [...items.values()].some((it) => it.state === 'run' || it.state === 'queued'),
     onKey(e) {
-      if (e.ctrlKey && e.key.toLowerCase() === 'v' && document.activeElement?.id !== 'url') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && document.activeElement?.id !== 'url') {
         e.preventDefault(); window.api.clipboard().then(analyze);
-      } else if (e.ctrlKey && e.key === 'Enter' && info) { e.preventDefault(); start(); }
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && info) { e.preventDefault(); start(); }
     },
   });
   Tools.download = { analyze, start, nextStep };

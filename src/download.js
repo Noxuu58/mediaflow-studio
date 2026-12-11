@@ -100,7 +100,9 @@ const running = new Map(); // id -> child
 function cancel(id) {
   for (const [k, p] of running) if (id == null || k === id) {
     p.cancelled = true;
-    execFile('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true }, () => {}); // also kills yt-dlp's ffmpeg children
+    // Also kills yt-dlp's ffmpeg children: the process tree on Windows, the process group elsewhere.
+    if (process.platform === 'win32') execFile('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true }, () => {});
+    else try { process.kill(-p.pid, 'SIGKILL'); } catch {}
   }
 }
 
@@ -123,7 +125,7 @@ function attempt(id, url, { fmt, quality = 'best', outDir, section }, onProgress
     '--progress-template', 'download:MFP %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s',
     '--print-to-file', 'after_move:filepath', outFile, '--', url];
   return new Promise((resolve, reject) => {
-    const p = spawn(YTDLP, args, { env: ENV, windowsHide: true });
+    const p = spawn(YTDLP, args, { env: ENV, windowsHide: true, detached: process.platform !== 'win32' }); // own process group: cancel kills it all
     running.set(id, p);
     let streams = 1, stream = -1, err = '', buf = '';
     const weight = () => (streams > 1 ? [0.85, 0.15] : [1]); // video stream dominates the download time

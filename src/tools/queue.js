@@ -348,8 +348,8 @@ function QueueTool(cfg) {
     id: cfg.id, label: t(cfg.label), icon: cfg.icon, title: t(cfg.label), subtitle: t(cfg.subtitle),
     mount, onDrop: addFiles, isBusy: () => busy,
     onKey(e) {
-      if (e.ctrlKey && e.key.toLowerCase() === 'o') { e.preventDefault(); pick(); }
-      else if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); if (!q('.go').disabled && !busy) runAll(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); pick(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!q('.go').disabled && !busy) runAll(); }
       else if (e.key === 'Escape' && !e.target.closest?.('select')) cancel();
     },
   });

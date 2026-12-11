@@ -6,10 +6,12 @@
 
 **Download · Convert · Trim · Auto-Cut · Extract · Enhance · Compress · GIF · Inspect**
 
-An everyday media toolkit for **video editors** — one fast, offline Windows app with a dark *liquid glass* interface.
+An everyday media toolkit for **video editors** — one fast, offline app for **Windows, macOS and Linux** with a dark *liquid glass* interface.
 Install it in two clicks: everything is included, nothing else to set up.
 
 ![Windows](https://img.shields.io/badge/Windows_10%2F11-0078D4?style=flat-square&logo=windows11&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS_Apple_Silicon_%2B_Intel-000000?style=flat-square&logo=apple&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux_x64-FCC624?style=flat-square&logo=linux&logoColor=black)
 ![Electron](https://img.shields.io/badge/Electron-47848F?style=flat-square&logo=electron&logoColor=white)
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=flat-square&logo=ffmpeg&logoColor=white)
 ![yt-dlp](https://img.shields.io/badge/yt--dlp-FF0000?style=flat-square&logo=youtube&logoColor=white)
@@ -19,7 +21,9 @@ Install it in two clicks: everything is included, nothing else to set up.
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Setup.exe)
 
-<sub>or the <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Portable.exe">portable version</a> (no install)</sub>
+<sub>or the <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Portable.exe">portable version</a> (no install) ·
+macOS <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-arm64.dmg">Apple Silicon</a> / <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-x64.dmg">Intel</a> ·
+Linux <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-x86_64.AppImage">AppImage</a> / <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-amd64.deb">.deb</a></sub>
 
 <br><br>
 
@@ -86,7 +90,7 @@ Install it in two clicks: everything is included, nothing else to set up.
 | 🩺 | Clear messages when a graphics card can't run the AI — with a link to the right driver. AI Enhance checks the free disk space before it starts |
 | ♿ | Readable and accessible — high-contrast text (WCAG AA), full keyboard use, screen-reader labels, a layout that adapts to small windows |
 | 🌍 | 9 languages — English, Français, Español, Deutsch, Português, Italiano, 简体中文, 日本語, 한국어 (switch in Settings) |
-| 🔔 | Windows notifications + taskbar progress |
+| 🔔 | System notifications + progress in the taskbar (Windows) or the Dock (macOS) |
 | 🔊 | Soft UI sounds (mute them in Settings) |
 | 🛡️ | Never overwrites a file — `name (1).mp4`, even with several jobs started at once. Downloads are named after the title **and** the video id |
 | 📁 | Output folder per tool, remembered |
@@ -98,28 +102,54 @@ Install it in two clicks: everything is included, nothing else to set up.
 
 ## Installation
 
-**1. Download**
+Everything is included — FFmpeg, ffprobe, yt-dlp and the AI engines. You never need a command line to use the app.
+
+### Windows 10 / 11 (64-bit)
 
 | | |
 | :-- | :-- |
 | ⭐ **[MediaFlow-Studio-Setup.exe](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Setup.exe)** | Recommended. Installs for your account — no admin rights — and adds a desktop shortcut. |
 | 📦 [MediaFlow-Studio-Portable.exe](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Portable.exe) | No install. Run it from anywhere, even a USB drive. |
 
-**2. Run it**
-
-Double-click the file, click **Install**, done. FFmpeg and yt-dlp are built in — you never need a command line.
+Double-click the file, click **Install**, done.
 
 > **Windows protected your PC?** The app isn't code-signed yet, so SmartScreen may warn on first launch. Click **More info → Run anyway**.
 
-**3. Stay up to date — automatically**
+### macOS (Apple Silicon or Intel)
 
-When a new version is out, the app shows an *Update available* banner: one click downloads it in the background, a second one restarts on the new version. You can also click **Check for updates** in the sidebar.
+1. Download the `.dmg` for your Mac: **[Apple Silicon (M1, M2, M3, M4…)](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-arm64.dmg)** or **[Intel](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-x64.dmg)** (Apple menu → *About This Mac* tells you which).
+2. Open it and drag **MediaFlow Studio** to **Applications**.
+3. The app isn't signed with an Apple Developer certificate yet, so macOS blocks it the first time. Run this once in **Terminal**, then open the app normally:
+
+   ```bash
+   xattr -cr "/Applications/MediaFlow Studio.app"
+   ```
+
+### Linux (64-bit)
+
+- **AppImage** — any distribution, updates itself: download **[MediaFlow-Studio-x86_64.AppImage](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-x86_64.AppImage)**, then
+
+  ```bash
+  chmod +x MediaFlow-Studio-x86_64.AppImage
+  ./MediaFlow-Studio-x86_64.AppImage
+  ```
+
+  If it doesn't start on Ubuntu 22.04 or later, install FUSE 2 once: `sudo apt install libfuse2`.
+- **Debian / Ubuntu** — download **[MediaFlow-Studio-amd64.deb](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-amd64.deb)**, then `sudo apt install ./MediaFlow-Studio-amd64.deb` and start it from your applications menu.
+
+AI Enhance on Linux needs your graphics card's Vulkan driver (on Ubuntu: `sudo apt install mesa-vulkan-drivers`, or the NVIDIA driver).
+
+### Stay up to date
+
+When a new version is out, the app shows an *Update available* banner. On Windows (Setup) and with the Linux AppImage, one click downloads it in the background and a second one restarts on the new version. The Windows portable version, macOS and the `.deb` open the download page instead. You can also click **Check for updates** in the sidebar.
 
 Sites change often: if a link stops working, click **Update** at the bottom of the Downloader to refresh the built-in yt-dlp.
 
-**Uninstall** from *Settings → Apps → MediaFlow Studio*, like any other app.
+**Uninstall** like any other app: *Settings → Apps* on Windows, drag to the Trash on macOS, `sudo apt remove mediaflow-studio` (or delete the AppImage) on Linux.
 
 ## Shortcuts
+
+On macOS, use <kbd>⌘ Cmd</kbd> wherever this list says <kbd>Ctrl</kbd>.
 
 | Keys | Action |
 | :-- | :-- |
@@ -139,18 +169,26 @@ Sites change often: if a link stops working, click **Update** at the bottom of t
 
 <br>
 
-Requires Node.js 20+ on Windows.
+Requires Node.js 20+ (22 recommended) on Windows, macOS or Linux. Each OS builds its own installers.
 
-```powershell
+```bash
 git clone https://github.com/Noxuu58/mediaflow-studio.git
 cd mediaflow-studio
 npm ci
 npm start          # run the app
-npm test           # test suite
-npm run dist       # → dist/MediaFlow-Studio-Setup.exe + dist/MediaFlow-Studio-Portable.exe
+npm test           # test suite (downloads ffprobe and the AI engines for your OS the first time)
+npm run dist       # installers for the OS you are on, in dist/
 ```
 
-`npm run dist` downloads the official `yt-dlp.exe` and checks it against the release's SHA-256 checksums before bundling it.
+| Build on | `npm run dist` gives |
+| :-- | :-- |
+| Windows | `MediaFlow-Studio-Setup.exe`, `MediaFlow-Studio-Portable.exe` |
+| macOS | `MediaFlow-Studio-mac-arm64.dmg` on Apple Silicon, `MediaFlow-Studio-mac-x64.dmg` on Intel |
+| Linux | `MediaFlow-Studio-x86_64.AppImage`, `MediaFlow-Studio-amd64.deb` (needs `unzip`) |
+
+`npm run dist` downloads yt-dlp, ffprobe and the AI engines built for your OS and CPU and checks each one against a pinned or published SHA-256 before bundling it.
+Build each Mac on its own CPU (or pass `-- --arm64` / `-- --x64` on a Mac of that kind): the bundled FFmpeg is the one npm installed for the machine.
+Every push is built and tested on Windows, Ubuntu and both kinds of Mac by GitHub Actions (`.github/workflows/release.yml`), which keeps the installers as build artifacts.
 If `npm` blocked Electron's install script, run `node node_modules/electron/install.js` once.
 
 </details>
@@ -166,7 +204,7 @@ git push
 git push --tags            # the tag starts .github/workflows/release.yml
 ```
 
-GitHub Actions tests, builds and publishes the release; installed apps then offer the update automatically.
+GitHub Actions tests and builds on Windows, Linux and macOS, then publishes all the installers in one release; installed apps then offer the update.
 Full guide: **[RELEASING.md](RELEASING.md)**.
 
 </details>

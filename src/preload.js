@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+  platform: process.platform,
   pathOf: (file) => webUtils.getPathForFile(file),
   info: (paths) => ipcRenderer.invoke('info', paths),
   probe: (p) => ipcRenderer.invoke('probe', p),

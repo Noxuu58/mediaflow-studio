@@ -89,7 +89,8 @@ test('auto-cut: Premiere / Resolve XML and EDL point at the original file', asyn
   assert.match(xml, /^<\?xml[^>]+>\n<!DOCTYPE xmeml>\n<xmeml version="4">/);
   assert.strictEqual((xml.match(/<clipitem /g) || []).length, 6, '3 pieces × video + audio');
   assert.strictEqual((xml.match(/<file id="file-1">/g) || []).length, 1, 'the file is described once, then referenced');
-  assert.match(xml, /<pathurl>file:\/\/localhost\/[A-Z]:\/.+talk\.mp4<\/pathurl>/);
+  // Windows C:/…, macOS / Linux the path without its leading slash: never file://localhost//…
+  assert.match(xml, /<pathurl>file:\/\/localhost\/(?:[A-Z]:\/)?[^/].+talk\.mp4<\/pathurl>/);
   assert.match(xml, /<in>0<\/in><out>2[78]<\/out>/, 'first piece: frames 0 → ~27 (1 s of speech + 0.1 s, 25 fps)');
   for (const tag of ['xmeml', 'sequence', 'media', 'video', 'audio', 'track', 'clipitem']) {
     assert.strictEqual((xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length, (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length, `<${tag}> balanced`);

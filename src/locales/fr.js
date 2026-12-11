@@ -291,6 +291,7 @@ const s = (n) => (n > 1 ? 's' : ''); // plural ending (block-scoped: every local
     "gif.seconds": "Durée de la boucle",
     "gif.size.sticker": "320p · sticker",
     "gif.style.none": "Aucune animation",
+    "up.availableManual": "Téléchargez la nouvelle version sur GitHub, puis installez-la par-dessus celle-ci.",
   },
 };
 }

@@ -31,10 +31,12 @@ function createWindow() {
   const win = new BrowserWindow({
     title: 'MediaFlow Studio',
     width: 1180, height: 800, minWidth: 820, minHeight: 560, // 800: the grouped sidebar fits without scrolling
-    backgroundColor: '#00000000',
+    // Windows: see-through acrylic. macOS / Linux have no acrylic material: an opaque dark window instead.
+    backgroundColor: process.platform === 'win32' ? '#00000000' : '#0b0b0f',
     backgroundMaterial: 'acrylic',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#00000000', symbolColor: '#e5e5ea', height: 48 },
+    trafficLightPosition: { x: 18, y: 18 }, // macOS window buttons, above the sidebar brand
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' }, // success chime after a long job
@@ -100,13 +102,15 @@ ipcMain.handle('downloads-dir', () => app.getPath('downloads'));
 // yt-dlp ships inside the app (vendor/ → resources/bin). It runs from a copy in userData so the
 // Update button (yt-dlp -U) works even from Program Files or a portable exe that unpacks to a temp folder.
 // shortcut: an existing copy is never replaced by a newer bundled one; the Update button keeps it current.
+const YTDLP_BIN = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
 function bundledYtdlp() {
-  const bundled = app.isPackaged ? path.join(process.resourcesPath, 'bin', 'yt-dlp.exe') : path.join(__dirname, '..', 'vendor', 'yt-dlp.exe');
-  const copy = path.join(app.getPath('userData'), 'bin', 'yt-dlp.exe');
+  const bundled = app.isPackaged ? path.join(process.resourcesPath, 'bin', YTDLP_BIN) : path.join(__dirname, '..', 'vendor', YTDLP_BIN);
+  const copy = path.join(app.getPath('userData'), 'bin', YTDLP_BIN);
   try {
     if (!fs.existsSync(copy) && fs.existsSync(bundled)) {
       fs.mkdirSync(path.dirname(copy), { recursive: true });
       fs.copyFileSync(bundled, copy);
+      fs.chmodSync(copy, 0o755); // macOS / Linux: keep it executable
     }
   } catch {}
   return fs.existsSync(copy) ? copy : null;
@@ -115,7 +119,7 @@ dl.setRuntime(process.execPath);
 // Order: the yt-dlp.exe the user picked → the bundled copy → yt-dlp on PATH.
 ipcMain.handle('dl-version', (_e, bin) => { dl.setBinary(bin || bundledYtdlp()); return dl.version(); });
 ipcMain.handle('dl-pick-binary', async () => (await dialog.showOpenDialog({
-  title: 'yt-dlp.exe', properties: ['openFile'], filters: [{ name: 'yt-dlp', extensions: ['exe'] }],
+  title: YTDLP_BIN, properties: ['openFile'], filters: process.platform === 'win32' ? [{ name: 'yt-dlp', extensions: ['exe'] }] : [],
 })).filePaths[0]);
 ipcMain.handle('dl-update', () => dl.update().catch((e) => { log('error', 'yt-dlp update', e); throw readable(e); }));
 ipcMain.handle('dl-analyze', (_e, url) => dl.analyze(url).catch((e) => { log('warn', 'analyze link', e); throw readable(e); }));
@@ -194,7 +198,10 @@ ipcMain.handle('driver-page', (_e, vendor) => DRIVERS[vendor] && shell.openExter
 const { autoUpdater } = require('electron-updater');
 const RELEASES = 'https://github.com/Noxuu58/mediaflow-studio/releases/latest';
 const portable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
-const sendUpdate = (state, extra = {}) => BrowserWindow.getAllWindows()[0]?.webContents.send('update', { state, portable, ...extra });
+// Builds that cannot replace themselves only announce the new version and open the download page: the Windows
+// portable exe, the unsigned macOS app (Squirrel.Mac needs a signed app) and the Linux .deb (only the AppImage updates).
+const manual = portable || process.platform === 'darwin' || (process.platform === 'linux' && !process.env.APPIMAGE);
+const sendUpdate = (state, extra = {}) => BrowserWindow.getAllWindows()[0]?.webContents.send('update', { state, portable, manual, ...extra });
 autoUpdater.autoDownload = false; // the user clicks "Update" first
 autoUpdater.autoInstallOnAppQuit = true; // downloaded but not restarted yet → installs when the app closes
 // Development only: point the updater at a folder served over HTTP instead of GitHub. Never in the shipped app,
@@ -209,14 +216,14 @@ autoUpdater.on('error', (e) => { log('warn', 'update', e); sendUpdate('error', {
 const canUpdate = () => app.isPackaged || Boolean(devFeed);
 ipcMain.handle('app-version', () => app.getVersion());
 ipcMain.handle('update-check', () => (canUpdate() ? autoUpdater.checkForUpdates().catch(() => {}) : sendUpdate('dev', { version: app.getVersion() })));
-ipcMain.handle('update-download', () => (portable ? shell.openExternal(RELEASES) : autoUpdater.downloadUpdate().catch(() => {})));
+ipcMain.handle('update-download', () => (manual ? shell.openExternal(RELEASES) : autoUpdater.downloadUpdate().catch(() => {})));
 ipcMain.handle('update-install', () => { killAll(); dl.cancel(); autoUpdater.quitAndInstall(true, true); }); // silent install, then relaunch
 
 // The installed app keeps its Start Menu / desktop shortcuts pointed at itself. The installer relaunches the app
 // through the Start Menu shortcut after an update: aimed at an old copy (a portable run in %TEMP%), it reopened
 // that old version and "Restart & Install" seemed to do nothing. Only existing shortcuts are fixed, never created.
 function repairShortcuts() {
-  if (!app.isPackaged || portable) return;
+  if (!app.isPackaged || portable || process.platform !== 'win32') return; // Windows shortcuts only
   const exe = process.execPath;
   const links = [path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'MediaFlow Studio.lnk'),
     path.join(app.getPath('desktop'), 'MediaFlow Studio.lnk')];
