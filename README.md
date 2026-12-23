@@ -20,10 +20,11 @@ Install it in two clicks: everything is included, nothing else to set up.
 <br>
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Setup.exe)
+[![Download for macOS](https://img.shields.io/badge/Download_for_macOS-0A84FF?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-arm64.dmg)
+[![Download for Linux](https://img.shields.io/badge/Download_for_Linux-0A84FF?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-x86_64.AppImage)
 
-<sub>or the <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Portable.exe">portable version</a> (no install) ·
-macOS <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-arm64.dmg">Apple Silicon</a> / <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-x64.dmg">Intel</a> ·
-Linux <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-x86_64.AppImage">AppImage</a> / <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-amd64.deb">.deb</a></sub>
+<sub>macOS button: Apple Silicon (M1 and later) · <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-mac-x64.dmg">Intel Mac</a> ·
+Windows <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-Portable.exe">portable version</a> (no install) · Linux <a href="https://github.com/Noxuu58/mediaflow-studio/releases/latest/download/MediaFlow-Studio-amd64.deb">.deb</a></sub>
 
 <br><br>
 
